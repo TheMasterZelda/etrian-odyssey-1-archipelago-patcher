@@ -18,9 +18,9 @@
         }
 
         public ushort mission_id;
-        public ushort unknown_06;
-        public ushort unknown_0E;
-        public ushort unknown_10;
+        public ushort unknown_06; // Available flag
+        public ushort unknown_0E; // Accepted flag
+        public ushort unknown_10; // Cleared flag
         public ushort MissionResultsReportedFlagID;
         public EtrianString Name;
     }

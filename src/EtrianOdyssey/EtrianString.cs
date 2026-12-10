@@ -215,6 +215,15 @@ namespace etrian_odyssey_ap_patcher.EtrianOdyssey
 
         ushort[] originalData;
         public ushort[] RawData { get; private set; }
+
+        public byte[] GetBytes()
+        {
+            List<byte> data = new List<byte>();
+            foreach (ushort val in RawData) data.AddRange(BitConverter.GetBytes(val));
+
+            return data.ToArray();
+        }
+
         public string ConvertedString { get; private set; }
 
         public string StringValue

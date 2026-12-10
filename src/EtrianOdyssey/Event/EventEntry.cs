@@ -4,6 +4,7 @@ namespace etrian_odyssey_ap_patcher.EtrianOdyssey.Event
 {
     public class EventEntry
     {
+        public const int EVENT_ENTRY_BLOCK_SIZE = 0x18;
         // size = 0x18
 
         // 00 = Event index?
@@ -24,6 +25,11 @@ namespace etrian_odyssey_ap_patcher.EtrianOdyssey.Event
         {
             originalData = blockData;
 
+            Initialize(blockData);
+        }
+
+        private void Initialize(byte[] blockData)
+        {
             event_index = blockData[0x0];
             locationID = (sbyte)blockData[0x1];
             coordX = (sbyte)blockData[0x2];
@@ -43,14 +49,39 @@ namespace etrian_odyssey_ap_patcher.EtrianOdyssey.Event
             script_offset = BitConverter.ToUInt32(blockData, 0x14);
         }
 
+        public EventEntry(byte index, CheckPlace location, byte time_start, byte time_end, EventDirType direction, EventActionType action_type)
+        {
+            originalData = new byte[EVENT_ENTRY_BLOCK_SIZE];
+
+            originalData[0] = index;
+            originalData[1] = (byte)location;
+            originalData[2] = 0;
+            originalData[3] = 0;
+            originalData[4] = time_start;
+            originalData[5] = time_end;
+            originalData[6] = (byte)direction;
+            originalData[7] = (byte)action_type;
+
+            ByteUtil.Write(originalData, 0x8, (int)-1);
+            ByteUtil.Write(originalData, 0xC, (int)-1);
+            originalData[0x10] = 0xFF;
+            originalData[0x11] = 0xFF;
+            ByteUtil.Write(originalData, 0x12, (short)0);
+            ByteUtil.Write(originalData, 0x14, (int)0);
+
+            Initialize(originalData);
+        }
+
         public readonly byte[] originalData;
 
         public byte[] Save()
         {
             byte[] data = (byte[])originalData.Clone();
 
+            data[0x1] = (byte)locationID;
             data[0x2] = (byte)coordX;
             data[0x3] = (byte)coordY;
+            ByteUtil.Write(data, 0x08, required_flag);
             ByteUtil.Write(data, 0x0C, not_set_flag);
             ByteUtil.Write(data, 0x12, complex_condition_index);
             ByteUtil.Write(data, 0x14, script_offset);
@@ -217,12 +248,19 @@ namespace etrian_odyssey_ap_patcher.EtrianOdyssey.Event
 
     public enum EventDirType : byte
     {
+        //E_EVE_DIR_NONE = 0,
+        //E_EVE_DIR_EAST = 1,
+        //E_EVE_DIR_NORTH = 2,
+        //E_EVE_DIR_WEST = 3,
+        //E_EVE_DIR_SOUTH = 4,
+        //E_EVE_DIR_ALL = 5,
+        //E_EVE_DIR_MAX = 6,
         E_EVE_DIR_NONE = 0,
-        E_EVE_DIR_EAST = 1,
-        E_EVE_DIR_NORTH = 2,
-        E_EVE_DIR_WEST = 3,
-        E_EVE_DIR_SOUTH = 4,
-        E_EVE_DIR_ALL = 5,
+        E_EVE_DIR_EAST = 0x02,
+        E_EVE_DIR_NORTH = 0x04,
+        E_EVE_DIR_WEST = 0x08,
+        E_EVE_DIR_SOUTH = 0x10,
+        E_EVE_DIR_ALL = 0x1E,
         E_EVE_DIR_MAX = 6,
     }
 

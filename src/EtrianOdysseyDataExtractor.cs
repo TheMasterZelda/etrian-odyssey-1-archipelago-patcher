@@ -1515,6 +1515,7 @@ foreach (var item in skill2Effects0)
 
             stringBuilder = new StringBuilder();
             HashSet<uint> parsed_enemies = new HashSet<uint>();
+            List<FEnemyData0> effective_enemies = new List<FEnemyData0>();
             for (int i = 0; i < 31; i++)
             {
                 stringBuilder.AppendLine($"Floor {i}:");
@@ -1537,6 +1538,9 @@ foreach (var item in skill2Effects0)
                         enemy_name = enemies[(ushort)fenemy.enemy_id].Name.StringValue;
                     else
                         enemy_name = $"Unknown {fenemy.enemy_id}";
+                    fenemy.enemy_name = enemy_name;
+                    fenemy.floor_number = i;
+                    effective_enemies.Add(fenemy);
 
                     stringBuilder.AppendLine($"{fenemy_id} {enemy_name}: {fenemy.unknown_04}|{fenemy.coord1}|{fenemy.coord2}|{fenemy.coord3}, ".PadRight(40, ' ') +
                         $"{fenemy.everything_else}");
@@ -1547,6 +1551,18 @@ foreach (var item in skill2Effects0)
             }
 
             OutputFile("fenemy_by_floor.txt", stringBuilder.ToString());
+
+
+            var t0 = effective_enemies.GroupBy(g => g.unknown_20).ToArray();
+            var t = effective_enemies.GroupBy(g => g.unknown_24).ToArray();
+
+            var t2 = effective_enemies.GroupBy(g => g.unknown_30).ToArray();
+            var t3 = effective_enemies.Where(w => w.unknown_20 == 1).GroupBy(g => g.unknown_30).ToArray();
+
+            var te = effective_enemies.GroupBy(g => g.unknown_3C).ToArray();
+            var te1 = effective_enemies.GroupBy(g => g.unknown_44).ToArray();
+
+
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using etrian_odyssey_ap_patcher.Util;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -21,6 +22,8 @@ namespace etrian_odyssey_ap_patcher.EtrianOdyssey.Data
 
         public FEnemyData0(byte[] data)
         {
+            originalData = data;
+
             enemy_id = BitConverter.ToUInt32(data, 0x0);
 
             unknown_04 = BitConverter.ToUInt32(data, 0x4);
@@ -41,6 +44,20 @@ namespace etrian_odyssey_ap_patcher.EtrianOdyssey.Data
                 coords[i].Y = BitConverter.ToInt32(data, 0x08 + 4 + i * 8);
             }
 
+            unknown_20 = BitConverter.ToUInt32(data, 0x20);
+            unknown_24 = BitConverter.ToUInt32(data, 0x24);
+            unknown_28 = BitConverter.ToUInt16(data, 0x28);
+            unknown_2A = BitConverter.ToUInt16(data, 0x2A);
+            unknown_2C = BitConverter.ToUInt16(data, 0x2C);
+            unknown_2E = BitConverter.ToUInt16(data, 0x2E);
+
+            unknown_30 = BitConverter.ToUInt32(data, 0x30);
+            unknown_34 = BitConverter.ToUInt16(data, 0x34);
+            unknown_36 = BitConverter.ToUInt16(data, 0x36);
+            unknown_38 = BitConverter.ToUInt16(data, 0x38);
+            unknown_3A = BitConverter.ToUInt16(data, 0x3A);
+            unknown_3C = BitConverter.ToUInt32(data, 0x3C);
+            unknown_44 = BitConverter.ToUInt32(data, 0x44);
 
             unknown_80 = new int[6];
             unknown_A0 = new int[6];
@@ -55,6 +72,25 @@ namespace etrian_odyssey_ap_patcher.EtrianOdyssey.Data
 
             everything_else = string.Join(' ', data.Skip(0x20).ToArray().Select(s => s.ToString("X2")));
         }
+        private readonly byte[] originalData;
+
+        public byte[] Save()
+        {
+            byte[] data = (byte[])originalData.Clone();
+
+            ByteUtil.Write(data, 0x28, unknown_28);
+
+            return data;
+        }
+
+        public override string ToString()
+        {
+            return $"{enemy_name} B{floor_number}F";
+        }
+
+        // External data
+        public string enemy_name;
+        public int floor_number;
 
         // 0x00-0x03
         public uint enemy_id;
@@ -66,6 +102,22 @@ namespace etrian_odyssey_ap_patcher.EtrianOdyssey.Data
         public Coordinate coord1;
         public Coordinate coord2;
         public Coordinate coord3;
+
+        // 20-23
+        public uint unknown_20;
+        public uint unknown_24;
+        public ushort unknown_28;
+        public ushort unknown_2A;
+        public ushort unknown_2C;
+        public ushort unknown_2E;
+        public uint unknown_30;
+        public ushort unknown_34;
+        public ushort unknown_36;
+        public ushort unknown_38;
+        public ushort unknown_3A;
+        public uint unknown_3C;
+        public uint unknown_40;
+        public uint unknown_44;
 
         // 0x80-0x97
         public int[] unknown_80;

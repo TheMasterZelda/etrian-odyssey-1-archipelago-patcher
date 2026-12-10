@@ -58,7 +58,7 @@ namespace etrian_odyssey_ap_patcher
         // Version
         public void ApplyAPGameTitle()
         {
-            rom.header.GameTitle = "EO1AP V1";
+            rom.header.GameTitle = "EO1AP V2";
         }
 
         public void ReplaceArm9(byte[] arm9)
@@ -131,6 +131,7 @@ namespace etrian_odyssey_ap_patcher
 
             WritePlayerName(patchData.Name);
             ApplyInitialValues(patchData.InitialValues);
+            ApplyGoalString(patchData.GoalString);
             ApplyTreasureBoxPatch(patchData.TreasureBoxes);
             ApplyQuestHintPatch(patchData.QuestHints);
 
@@ -147,7 +148,24 @@ namespace etrian_odyssey_ap_patcher
             if (patchData.RadhaNoteIsShuffed.GetValueOrDefault(false))
                 ApplyRadhaNotePatch();
 
+            if (patchData.ShortcutsEnabled.GetValueOrDefault(false))
+                ApplyShortcutsPatch(patchData.BidirectionalShortcutsEnabled.GetValueOrDefault(false));
+
+            if (patchData.RemoveMissionsBacktracking.GetValueOrDefault(false))
+                ApplyMissionsBacktrackingQoLPatch();
+
             ApplyRandomizedGameData(patchData.RandomizedGameData);
+        }
+
+        private void ApplyGoalString(string goalString)
+        {
+            if (string.IsNullOrWhiteSpace(goalString) || goalString.Length > 8)
+                goalString = "Unknown";
+
+            byte[] data = new EtrianString(goalString).GetBytes();
+
+            PatchRom9Value(0xDC5E0, data);
+            PatchRom9Value(0xDC5E0 + data.Length, new byte[2] { 0x00, 0x00 });
         }
 
         private void ApplyRandomizedGameData(SeedPatchRandomizedGameData randomizedGameData)
@@ -219,9 +237,26 @@ namespace etrian_odyssey_ap_patcher
                 string[] lines = vanilla_description.Split("\r\n");
 
                 lines[2] = $"Player: {quest_hint_data.item_player_name}";
-                lines[3] = quest_hint_data.item_name.Substring(0, Math.Min(37, quest_hint_data.item_name.Length));
+                lines[3] = GetClassificationPrefix(quest_hint_data.item_classification) + quest_hint_data.item_name.Substring(0, Math.Min(34, quest_hint_data.item_name.Length));
 
                 quest_descriptions[quest_hint_data.quest_id].Update(string.Join("\r\n", lines));
+            }
+
+            string GetClassificationPrefix(string classification)
+            {
+                switch (classification)
+                {
+                    case "prog":
+                        return "<!color=000B>!> ";
+                    case "useful":
+                        return "<!color=0005>";
+                    case "trap":
+                        return "<!color=0006>";
+                    case "filler":
+                        return "";
+                    default:
+                        return "";
+                }
             }
         }
 
@@ -252,6 +287,43 @@ namespace etrian_odyssey_ap_patcher
                 item.sell_price = (uint)(item.sell_price * effective_mat_sell_value_multiplier);
 
                 all_data[i] = item.Save();
+            }
+        }
+
+        public void ApplyPearlFix()
+        {
+            // Fond memories of you...
+            EventEntry event_entry = files.Quest49.Events[7];
+
+            EventScript script = event_entry.script;
+
+            if (script.Commands[2].CommandId != EventCommandId.E_COMID_EV_LOST_ITEM)
+                throw new Exception("Wrong CommandId");
+
+            script.Commands[2].Parameters[0] = (ushort)0x1145;
+        }
+
+        public void ApplyMissionsBacktrackingQoLPatch()
+        {
+            files.EventMission0.Events[2].script.Commands.Insert(6, new CommandFlagOn(0x73));
+            files.EventMission0.Events[3].script.Commands.Insert(1, new CommandFlagOn(0x92));
+            files.EventMission1.Events[1].script.Commands.Insert(1, new CommandFlagOn(0x251));
+            files.EventMission2.Events[8].script.Commands.Insert(1, new CommandFlagOn(0xF0));
+        }
+
+        public void ApplyPondclawFix()
+        {
+            for (int i = 0; i < ((DataTable)files.FEnemy.Tables[0]).Data.Length; i++)
+            {
+                byte[] entry = ((DataTable)files.FEnemy.Tables[0]).Data[i];
+                var fenemy = new FEnemyData0(entry);
+
+                if (fenemy.enemy_id != 0xA4)
+                    continue;
+
+                fenemy.unknown_28 = 0x1E2;
+
+                ((DataTable)files.FEnemy.Tables[0]).Data[i] = fenemy.Save();
             }
         }
 
@@ -453,40 +525,179 @@ namespace etrian_odyssey_ap_patcher
             script.Commands.Insert(2, command);
         }
 
+        public void ApplyShortcutsPatch(bool bidirectional_shortcut)
+        {
+            // Stratum 1
+            ApplyShortcutOnFloor(0, 22, CheckPlace.E_DUNGEON_01F, 800,
+                EventDirType.E_EVE_DIR_WEST, 6, 19,
+                EventDirType.E_EVE_DIR_NORTH, 2, 1);
+            ApplyShortcutOnFloor(1, 8, CheckPlace.E_DUNGEON_02F, 801,
+                EventDirType.E_EVE_DIR_NORTH, 2, 1,
+                EventDirType.E_EVE_DIR_EAST, 33, 2);
+            ApplyShortcutOnFloor(2, 13, CheckPlace.E_DUNGEON_03F, 802,
+                EventDirType.E_EVE_DIR_EAST, 33, 2,
+                EventDirType.E_EVE_DIR_WEST, 1, 25);
+            ApplyShortcutOnFloor(3, 1, CheckPlace.E_DUNGEON_04F, 803,
+                EventDirType.E_EVE_DIR_NORTH, 2, 24,
+                EventDirType.E_EVE_DIR_NORTH, 2, 1);
+            ApplyShortcutOnFloor(4, 9, CheckPlace.E_DUNGEON_05F, 804,
+                EventDirType.E_EVE_DIR_NORTH, 2, 1,
+                EventDirType.E_EVE_DIR_SOUTH, 16, 24);
+
+            // Stratum 2
+            ApplyShortcutOnFloor(5, 7, CheckPlace.E_DUNGEON_06F, 805,
+                EventDirType.E_EVE_DIR_WEST, 15, 11,
+                EventDirType.E_EVE_DIR_WEST, 16, 17);
+            ApplyShortcutOnFloor(6, 15, CheckPlace.E_DUNGEON_07F, 806,
+                EventDirType.E_EVE_DIR_SOUTH, 15, 16,
+                EventDirType.E_EVE_DIR_NORTH, 15, 1);
+            ApplyShortcutOnFloor(7, 20, CheckPlace.E_DUNGEON_08F, 807,
+                EventDirType.E_EVE_DIR_WEST, 16, 2,
+                EventDirType.E_EVE_DIR_SOUTH, 2, 14);
+            ApplyShortcutOnFloor(9, 8, CheckPlace.E_DUNGEON_10F, 809,
+                EventDirType.E_EVE_DIR_WEST, 2, 17,
+                EventDirType.E_EVE_DIR_WEST, 26, 16);
+
+            // Stratum 3
+            ApplyShortcutOnFloor(10, 12, CheckPlace.E_DUNGEON_11F, 810,
+                EventDirType.E_EVE_DIR_SOUTH, 26, 18,
+                EventDirType.E_EVE_DIR_EAST, 22, 19);
+            ApplyShortcutOnFloor(11, 19, CheckPlace.E_DUNGEON_12F, 811,
+                EventDirType.E_EVE_DIR_EAST, 22, 19,
+                EventDirType.E_EVE_DIR_EAST, 16, 10);
+            ApplyShortcutOnFloor(12, 12, CheckPlace.E_DUNGEON_13F, 812,
+                EventDirType.E_EVE_DIR_EAST, 16, 10,
+                EventDirType.E_EVE_DIR_EAST, 33, 8);
+            ApplyShortcutOnFloor(13, 1, CheckPlace.E_DUNGEON_14F, 813,
+                EventDirType.E_EVE_DIR_NORTH, 32, 7,
+                EventDirType.E_EVE_DIR_WEST, 1, 27);
+            ApplyShortcutOnFloor(14, 2, CheckPlace.E_DUNGEON_15F, 814,
+                EventDirType.E_EVE_DIR_EAST, 20, 23,
+                EventDirType.E_EVE_DIR_WEST, 3, 4);
+
+            // Stratum 4
+            ApplyShortcutOnFloor(15, 10, CheckPlace.E_DUNGEON_16F, 815,
+                EventDirType.E_EVE_DIR_WEST, 20, 22,
+                EventDirType.E_EVE_DIR_EAST, 20, 7);
+            ApplyShortcutOnFloor(16, 7, CheckPlace.E_DUNGEON_17F, 816,
+                EventDirType.E_EVE_DIR_WEST, 20, 11,
+                EventDirType.E_EVE_DIR_WEST, 20, 15);
+            ApplyShortcutOnFloor(17, 7, CheckPlace.E_DUNGEON_18F, 817,
+                EventDirType.E_EVE_DIR_WEST, 20, 13,
+                EventDirType.E_EVE_DIR_WEST, 1, 2);
+            ApplyShortcutOnFloor(19, 6, CheckPlace.E_DUNGEON_20F, 819,
+                EventDirType.E_EVE_DIR_WEST, 15, 22,
+                EventDirType.E_EVE_DIR_NORTH, 15, 10);
+
+            // TODO stratum 5 and 6.
+
+
+            void ApplyShortcutOnFloor(int floorNumber, byte start_index, CheckPlace checkPlace, ushort flag, EventDirType direction1, sbyte coordX1, sbyte coordY1, EventDirType direction2, sbyte coordX2, sbyte coordY2)
+            {
+                EventFile file = files.GetFloorEventFileZero(floorNumber);
+
+                EventEntry event_entry = new EventEntry(start_index++, checkPlace, 0, 24, direction2, EventActionType.SEARCH);
+
+                event_entry.coordX = coordX2;
+                event_entry.coordY = coordY2;
+
+                event_entry.not_set_flag = flag;
+
+                event_entry.script = new EventScript()
+                {
+                    Commands = new List<EventScriptCommand>
+                {
+                    new EventScriptCommand(EventCommandId.E_COMID_EV_START_NUM_FROM, new object[0]),
+                    new EventScriptCommand(EventCommandId.E_COMID_FLAGON, new object[] { (ushort)flag }),
+                    new EventScriptCommand(EventCommandId.E_COMID_SE_ON, new object[] { (ushort)13 }),
+                    new EventScriptCommand(EventCommandId.E_COMID_EV_START_NUM_TO, new object[0]),
+                }
+                };
+
+                file.Events.Add(event_entry);
+
+
+                event_entry = new EventEntry(start_index++, checkPlace, 0, 24, direction1, EventActionType.SEARCH);
+
+                event_entry.coordX = coordX1;
+                event_entry.coordY = coordY1;
+
+                event_entry.required_flag = flag;
+
+                event_entry.script = new EventScript()
+                {
+                    Commands = new List<EventScriptCommand>
+                {
+                    new EventScriptCommand(EventCommandId.E_COMID_EV_START_NUM_FROM, new object[0]),
+                    new EventScriptCommand(EventCommandId.E_COMID_DISP_FADEOUT, new object[] { (ushort)0 }),
+                    new EventScriptCommand(EventCommandId.E_COMID_P_WARP, new object[] { (ushort)floorNumber, (ushort)coordX2, (ushort)coordY2 }),
+                    new EventScriptCommand(EventCommandId.E_COMID_DISP_FADEIN, new object[] { }),
+                    new EventScriptCommand(EventCommandId.E_COMID_EV_START_NUM_TO, new object[0]),
+                }
+                };
+
+                file.Events.Add(event_entry);
+
+                if (!bidirectional_shortcut)
+                    return;
+
+                event_entry = new EventEntry(start_index++, checkPlace, 0, 24, direction2, EventActionType.SEARCH);
+
+                event_entry.coordX = coordX2;
+                event_entry.coordY = coordY2;
+
+                event_entry.required_flag = flag;
+
+                event_entry.script = new EventScript()
+                {
+                    Commands = new List<EventScriptCommand>
+                {
+                    new EventScriptCommand(EventCommandId.E_COMID_EV_START_NUM_FROM, new object[0]),
+                    new EventScriptCommand(EventCommandId.E_COMID_DISP_FADEOUT, new object[] { (ushort)0 }),
+                    new EventScriptCommand(EventCommandId.E_COMID_P_WARP, new object[] { (ushort)floorNumber, (ushort)coordX1, (ushort)coordY1 }),
+                    new EventScriptCommand(EventCommandId.E_COMID_DISP_FADEIN, new object[] { }),
+                    new EventScriptCommand(EventCommandId.E_COMID_EV_START_NUM_TO, new object[0]),
+                }
+                };
+
+                file.Events.Add(event_entry);
+            }
+        }
+
         public void ApplyMinimizeQuestMaterialGrindPatch()
         {
             files.LoadEventFiles();
-
+            
             // THE_LEATHERSMITHS_FAVOR.
             PatchQuest00();
-
+            
             // CHEFS_REQUEST_I
             PatchQuest17();
-
+            
             // FASHIONISTA_I
             PatchQuest22();
-
+            
             // PRAYER_TO_THE_STARS
             PatchQuest25();
-
+            
             // CHEFS_REQUEST_II
             PatchQuest33();
-
+            
             // UNDER_CONSTRUCTION
             PatchQuest39();
-
+            
             // A_SISTERS_PARTING_GIFT
             PatchQuest44();
-
+            
             // THE_CRYSTAL_MAIDEN
             PatchQuest61();
-
+            
             // EMBLEM_OF_LOVE
             PatchQuest62();
-
+            
             // THE_GOLD_ENTHUSIAST
             PatchQuest63();
-
+            
             files.UpdateEventFiles();
         }
 

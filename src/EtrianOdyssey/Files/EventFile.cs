@@ -15,7 +15,6 @@ namespace etrian_odyssey_ap_patcher.EtrianOdyssey.Files
         // each event is 0x18
 
 
-        private const int EVENT_ENTRY_BLOCK_SIZE = 0x18;
         public uint Unknown00;
         public uint NumEntries;
         public uint Unknown08;
@@ -43,7 +42,7 @@ namespace etrian_odyssey_ap_patcher.EtrianOdyssey.Files
 
             for (int i = 0; i < NumEntries; i++)
             {
-                byte[] blockData = reader.ReadBytes(EVENT_ENTRY_BLOCK_SIZE);
+                byte[] blockData = reader.ReadBytes(EventEntry.EVENT_ENTRY_BLOCK_SIZE);
 
                 Events.Add(new EventEntry(blockData));
             }
@@ -61,13 +60,15 @@ namespace etrian_odyssey_ap_patcher.EtrianOdyssey.Files
 
         protected override byte[] Save()
         {
+            NumEntries = (uint)Events.Count;
+
             List<byte> rebuilt = new List<byte>();
             rebuilt.AddRange(BitConverter.GetBytes(Unknown00));
             rebuilt.AddRange(BitConverter.GetBytes(NumEntries));
             rebuilt.AddRange(BitConverter.GetBytes(Unknown08));
             rebuilt.AddRange(BitConverter.GetBytes(Unknown0C));
 
-            uint entries_total_size = NumEntries * EVENT_ENTRY_BLOCK_SIZE;
+            uint entries_total_size = NumEntries * EventEntry.EVENT_ENTRY_BLOCK_SIZE;
             uint scripts_base_offset = 0x10 + entries_total_size;
 
             uint[] script_offsets = new uint[NumEntries];

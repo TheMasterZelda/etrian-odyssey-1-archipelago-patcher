@@ -33,7 +33,7 @@
         E_COMID_IF_TURE = 28,
         E_COMID_IF_FALSE = 29,
         E_COMID_IF_END = 30,
-        E_COMID_EV_BATTLE = 31,
+        E_COMID_EV_BATTLE = 31, // ENCOUNTER_ID, BACKGROUND_ID, BGM_ID
         E_COMID_EV_ENMON = 32,
         E_COMID_EV_ENMOFF = 33,
         E_COMID_FLAGON = 34,

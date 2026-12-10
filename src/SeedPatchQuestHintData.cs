@@ -6,5 +6,6 @@
         public int item_player_id { get; set; }
         public string item_player_name { get; set; }
         public string item_name { get; set; }
+        public string item_classification { get; set; }
     }
 }

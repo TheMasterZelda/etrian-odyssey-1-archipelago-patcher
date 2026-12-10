@@ -38,4 +38,47 @@ namespace etrian_odyssey_ap_patcher.EtrianOdyssey.Event
         public EventCommandId CommandId;
         public object[] Parameters;
     }
+
+    public class CommandFlagOn : EventScriptCommand
+    {
+        public CommandFlagOn(ushort flag) : base(EventCommandId.E_COMID_FLAGON, [flag])
+        {
+        }
+    }
+
+    public class CommandChrSet : EventScriptCommand
+    {
+        public CommandChrSet(ushort value) : base(EventCommandId.E_COMID_CHR_SET, [value])
+        {
+        }
+    }
+
+    public class CommandChrIn : EventScriptCommand
+    {
+        public CommandChrIn(ushort value) : base(EventCommandId.E_COMID_CHR_IN, [value])
+        {
+        }
+    }
+
+    public class CommandMesCity : EventScriptCommand
+    {
+        public CommandMesCity(ushort mess_id) : base(EventCommandId.E_COMID_MES_CITY, [mess_id])
+        {
+        }
+    }
+
+    public class CommandMesWinClose : EventScriptCommand
+    {
+        public CommandMesWinClose() : base(EventCommandId.E_COMID_MES_WIN_CLOSE, [])
+        {
+        }
+    }
+
+    public class CommandWait : EventScriptCommand
+    {
+        public CommandWait(ushort value) : base(EventCommandId.E_COMID_WAIT, [value])
+        {
+        }
+    }
+
 }

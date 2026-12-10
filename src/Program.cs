@@ -33,12 +33,14 @@ internal class Program
         // @"D:\Projects\EtrianOdyssey\Git\APWorld\Archipelago\output\AP_14360063531218312718\AP_14360063531218312718_P1_TMZ.apeo1"
         //patcher.ApplyAPPatch(new FileStream(@"D:\ROMS\Rando\EO1\AP_35217967480385568992_P1_TMZ.apeo1", FileMode.Open));
         //string seed = "10467568577561332475";
-        string seed = "37079856703684552844";
+        string seed = "34929921340480071734";
         patcher.ApplyAPPatch(new FileStream(@$"D:\Projects\EtrianOdyssey\Git\Archipelago\output\AP_{seed}\AP_{seed}_P1_TMZ.apeo1", FileMode.Open));
+        patcher.ApplyPondclawFix();
         patcher.ApplyAPGameTitle();
         patcher.ApplyRestCostReductionPatch();
         patcher.PatchQuest09();
         patcher.PatchKeysEvents();
+        patcher.ApplyPearlFix();
 
         // "D:\\Code\\TestRepack.nds"
         File.WriteAllBytes("D:\\Code\\TestRepack.nds", patcher.SavePatchedRom());
@@ -127,6 +129,8 @@ internal class Program
             patcher.ApplyRestCostReductionPatch();
             patcher.AddShinai();
             patcher.PatchQuest09();
+            patcher.ApplyPearlFix();
+            patcher.ApplyPondclawFix();
             patcher.PatchKeysEvents();
             patcher.ApplyAPPatch(new FileStream(openAPPatch.FileName, FileMode.Open));
             patcher.ApplyAPGameTitle();

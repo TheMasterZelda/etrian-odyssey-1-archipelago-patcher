@@ -63,15 +63,19 @@ namespace etrian_odyssey_ap_patcher
 
         private readonly RomFile<TableFile> event_index;
 
-        private RomFile<EventFile> event_dun_07f;
-        private RomFile<EventFile> event_dun_13f;
+        private readonly RomFile<EventFile>[] dungeon_event_files;
+
         private RomFile<EventFile> event_shop;
         private RomFile<EventFile> event_mis_000;
+        private RomFile<EventFile> event_mis_001;
+        private RomFile<EventFile> event_mis_002;
 
-        public EventFile EventDun07f => event_dun_07f.base_file;
-        public EventFile EventDun13f => event_dun_13f.base_file;
+        public EventFile EventDun07f => dungeon_event_files[6].base_file;
+        public EventFile EventDun13f => dungeon_event_files[12].base_file;
         public EventFile EventShop => event_shop.base_file;
         public EventFile EventMission0 => event_mis_000.base_file;
+        public EventFile EventMission1 => event_mis_001.base_file;
+        public EventFile EventMission2 => event_mis_002.base_file;
 
         public EtrianOdysseyFiles(Rom rom)
         {
@@ -156,20 +160,24 @@ namespace etrian_odyssey_ap_patcher
             event_index = LoadTableFile(DATA_PARAM + "EventIndex.tbb");
 
             quest09 = LoadEventFile(DATA_EVENT + "QUE_009.cmp");
-            event_dun_07f = LoadEventFile(DATA_EVENT + "DUN_07F.cmp");
-            event_dun_13f = LoadEventFile(DATA_EVENT + "DUN_13F.cmp");
+            quest49 = LoadEventFile(DATA_EVENT + "QUE_049.cmp");
             event_shop = LoadEventFile(DATA_EVENT + "Shop.cmp");
             event_mis_000 = LoadEventFile(DATA_EVENT + "MIS_000.cmp");
-
-            //var t = LoadTableFile(DATA_PARAM + "GovernmentMissionMess.cmp");
-            //var tt = LoadTableFile(DATA_PARAM + "GovernmentMissionName.cmp");
-            //var ttt = LoadTableFile(DATA_PARAM + "GovernmentMissionPrize.cmp");
+            event_mis_001 = LoadEventFile(DATA_EVENT + "MIS_001.cmp");
+            event_mis_002 = LoadEventFile(DATA_EVENT + "MIS_002.cmp");
 
             map_data_files = new RomFile<MapDataFile>[30];
 
             for (int i = 0; i < 30; i++)
             {
                 map_data_files[i] = LoadMapDataFile($"/Data/MapDat/Ymd/MapB{(i + 1).ToString("00")}_ymd.cmp"); ;
+            }
+
+            dungeon_event_files = new RomFile<EventFile>[30];
+
+            for (int i = 0; i < 30; i++)
+            {
+                dungeon_event_files[i] = LoadEventFile(DATA_EVENT + $"DUN_{(i + 1).ToString("00")}F.cmp");
             }
         }
 
@@ -178,19 +186,26 @@ namespace etrian_odyssey_ap_patcher
             UpdateFile(item_name);
             UpdateFile(item_info);
             UpdateFile(item);
+            UpdateFile(fenemy);
             UpdateFile(facility_text);
             UpdateFile(dungeon_mess);
             UpdateFile(item_compound);
             UpdateFile(class_2_skill);
             UpdateFile(bar_quest_mess);
             UpdateFile(quest09);
-            UpdateFile(event_dun_07f);
-            UpdateFile(event_dun_13f);
+            UpdateFile(quest49);
             UpdateFile(event_shop);
             UpdateFile(event_index);
             UpdateFile(event_mis_000);
+            UpdateFile(event_mis_001);
+            UpdateFile(event_mis_002);
 
             foreach (RomFile<MapDataFile> file in map_data_files)
+            {
+                UpdateFile(file);
+            }
+
+            foreach (RomFile<EventFile> file in dungeon_event_files)
             {
                 UpdateFile(file);
             }
@@ -231,6 +246,16 @@ namespace etrian_odyssey_ap_patcher
         {
             return map_data_files[floorNumber - 1].base_file;
         }
+
+        public EventFile GetFloorEventFile(int floorNumber)
+        {
+            return dungeon_event_files[floorNumber - 1].base_file;
+        }
+        public EventFile GetFloorEventFileZero(int floorNumber)
+        {
+            return dungeon_event_files[floorNumber].base_file;
+        }
+
 
         public TableFile LevelUp => level_up.base_file;
         public TableFile EncounterData => encount_data.base_file;
@@ -280,9 +305,6 @@ namespace etrian_odyssey_ap_patcher
             quest61 = LoadEventFile(DATA_EVENT + "QUE_061.cmp");
             quest62 = LoadEventFile(DATA_EVENT + "QUE_062.cmp");
             quest63 = LoadEventFile(DATA_EVENT + "QUE_063.cmp");
-
-
-
         }
 
         public void UpdateEventFiles()
@@ -316,8 +338,8 @@ namespace etrian_odyssey_ap_patcher
         private RomFile<EventFile> quest61;
         private RomFile<EventFile> quest62;
         private RomFile<EventFile> quest63;
-
         private RomFile<EventFile> quest09;
+        private RomFile<EventFile> quest49;
 
         public EventFile Quest00 => quest00.base_file;
         public EventFile Quest17 => quest17.base_file;
@@ -331,6 +353,6 @@ namespace etrian_odyssey_ap_patcher
         public EventFile Quest63 => quest63.base_file;
 
         public EventFile Quest09 => quest09.base_file;
-
+        public EventFile Quest49 => quest49.base_file;
     }
 }
