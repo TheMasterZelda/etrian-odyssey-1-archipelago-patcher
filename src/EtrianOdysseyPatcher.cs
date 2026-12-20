@@ -305,7 +305,7 @@ namespace etrian_odyssey_ap_patcher
 
         public void ApplyMissionsBacktrackingQoLPatch()
         {
-            files.EventMission0.Events[2].script.Commands.Insert(6, new CommandFlagOn(0x73));
+            //files.EventMission0.Events[2].script.Commands.Insert(6, new CommandFlagOn(0x73));
             files.EventMission0.Events[3].script.Commands.Insert(1, new CommandFlagOn(0x92));
             files.EventMission1.Events[1].script.Commands.Insert(1, new CommandFlagOn(0x251));
             files.EventMission2.Events[8].script.Commands.Insert(1, new CommandFlagOn(0xF0));
